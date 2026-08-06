@@ -45,8 +45,11 @@ export default function Login() {
             <View style={styles.inputView}>
               <TextInput style={styles.input} placeholder="Password..." />
             </View>
-            <TouchableOpacity style={styles.fView}>
-              <Text>Forgot Password</Text>
+            <TouchableOpacity
+              style={styles.fView}
+              onPress={() => navigation.navigate("ForgotPassword")}
+            >
+              <Text>Forgot Password ?</Text>
             </TouchableOpacity>
             <TouchableOpacity style={styles.btn}>
               <Text style={styles.btnText}>Login</Text>

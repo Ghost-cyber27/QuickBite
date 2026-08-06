@@ -20,7 +20,11 @@ const AuthStack = () => {
         component={Signup}
         options={{ headerShown: false }}
       />
-      <Auth.Screen name="ForgotPassword" component={ForgotPassword} />
+      <Auth.Screen
+        name="ForgotPassword"
+        component={ForgotPassword}
+        options={{ headerTitle: "" }}
+      />
     </Auth.Navigator>
   );
 };
