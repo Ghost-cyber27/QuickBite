@@ -18,6 +18,8 @@ import {
 } from "react-native-responsive-screen";
 import { COLORS } from "../../utils/color";
 
+// https://github.com/Ghost-cyber27/QuickBite
+
 export default function ForgotPassword() {
   return (
     <KeyboardAvoidingView

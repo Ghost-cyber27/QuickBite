@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   View,
   Text,
@@ -19,11 +20,22 @@ import {
 import { useNavigation, NavigationProp } from "@react-navigation/native";
 import { AuthType } from "../../types/types";
 import { COLORS } from "../../utils/color";
+import { Formik } from "formik";
+import { string, object } from "yup";
+import { useAuth } from "../../service/AuthContext";
 
 type LoginNav = NavigationProp<AuthType, "Login">;
 
+const LoginSchema = object({
+  email: string().email("Must be an email").required("Email is required"),
+  password: string()
+    .min(8, "Password must be at least 8 characters")
+    .required("Password is required"),
+});
+
 export default function Login() {
   const navigation = useNavigation<LoginNav>();
+  const { login, loading } = useAuth();
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
@@ -35,37 +47,70 @@ export default function Login() {
             style={styles.image}
             source={require("../../../assets/quickbite_icon.png")}
           />
-          <View style={styles.content}>
-            <View style={styles.titleView}>
-              <Text style={styles.title}>LOG IN</Text>
-            </View>
-            <View style={styles.inputView}>
-              <TextInput style={styles.input} placeholder="Email..." />
-            </View>
-            <View style={styles.inputView}>
-              <TextInput style={styles.input} placeholder="Password..." />
-            </View>
-            <TouchableOpacity
-              style={styles.fView}
-              onPress={() => navigation.navigate("ForgotPassword")}
-            >
-              <Text>Forgot Password ?</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={styles.btn}>
-              <Text style={styles.btnText}>Login</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={styles.nextBtn}
-              onPress={() => navigation.navigate("Signup")}
-            >
-              <Text style={styles.nextText}>
-                Don't have an account,{" "}
-                <Text style={{ color: "blue", fontWeight: "600" }}>
-                  Sign Up
-                </Text>
-              </Text>
-            </TouchableOpacity>
-          </View>
+          <Formik
+            initialValues={{ email: "", password: "" }}
+            validationSchema={LoginSchema}
+            onSubmit={(values) => {
+              console.log(values);
+            }}
+          >
+            {({ errors, touched, handleChange, handleSubmit, values }) => (
+              <>
+                <View style={styles.content}>
+                  <View style={styles.titleView}>
+                    <Text style={styles.title}>LOG IN</Text>
+                  </View>
+                  <View style={styles.inputView}>
+                    <TextInput
+                      style={styles.input}
+                      placeholder="Email..."
+                      onChangeText={handleChange("email")}
+                    />
+                  </View>
+                  {touched.email && errors.email && (
+                    <Text style={{ color: "red", fontSize: 16 }}>
+                      {errors.email}
+                    </Text>
+                  )}
+                  <View style={styles.inputView}>
+                    <TextInput
+                      style={styles.input}
+                      placeholder="Password..."
+                      onChangeText={handleChange("password")}
+                    />
+                  </View>
+                  {touched.password && errors.password && (
+                    <Text style={{ color: "red", fontSize: 16 }}>
+                      {errors.password}
+                    </Text>
+                  )}
+                  <TouchableOpacity
+                    style={styles.fView}
+                    onPress={() => navigation.navigate("ForgotPassword")}
+                  >
+                    <Text>Forgot Password ?</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.btn}
+                    onPress={() => handleSubmit()}
+                  >
+                    <Text style={styles.btnText}>Login</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.nextBtn}
+                    onPress={() => navigation.navigate("Signup")}
+                  >
+                    <Text style={styles.nextText}>
+                      Don't have an account,{" "}
+                      <Text style={{ color: "blue", fontWeight: "600" }}>
+                        Sign Up
+                      </Text>
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            )}
+          </Formik>
         </ScrollView>
       </TouchableWithoutFeedback>
     </KeyboardAvoidingView>
