@@ -6,13 +6,33 @@ import {
   useEffect,
   useContext,
 } from "react";
+import {
+  User,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  signOut,
+  updateProfile,
+  onAuthStateChanged,
+  updateEmail,
+  updatePassword,
+} from "firebase/auth";
+import { auth } from "./firebaseConfig";
 
 interface AuthType {
-  user: any[];
+  user: User | null;
+  role: string;
   loading: boolean;
-  login: () => void;
-  signupUser: () => void;
-  signupRestuarant: () => void;
+  login: (email: string, password: string) => Promise<void>;
+  signupUser: (
+    fullname: string,
+    email: string,
+    password: string,
+  ) => Promise<void>;
+  signupRestuarant: (
+    restuarantName: string,
+    email: string,
+    password: string,
+  ) => Promise<void>;
   forgotPassword: () => void;
   signout: () => void;
 }
@@ -36,23 +56,129 @@ export const useAuth = () => {
 
 // creating component
 export function AuthProvider({ children }: AuthProviderType) {
-  const [user, setUser] = useState<any[]>([]);
+  const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(false);
+  const [role, setRole] = useState<string>("");
 
-  const login = async () => {};
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
+      try {
+        setUser(firebaseUser);
+      } catch (error) {
+        console.error("Error in auth state change:", error);
+      }
+    });
 
-  const signupUser = async () => {};
+    return unsubscribe;
+  }, []);
 
-  const signupRestuarant = async () => {};
+  const login = async (email: string, password: string) => {
+    setLoading(true);
+    try {
+      const result = await signInWithEmailAndPassword(auth, email, password);
+
+      if (!result) {
+        console.log("User not found");
+      }
+
+      setUser(result.user);
+      console.log(result.user);
+      setLoading(false);
+    } catch (error) {
+      console.error("Error logging: ", error);
+      setLoading(false);
+    }
+  };
+
+  const signupUser = async (
+    fullname: string,
+    email: string,
+    password: string,
+  ) => {
+    setLoading(true);
+    try {
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password,
+      );
+
+      if (!result) {
+        console.log("User not created");
+      }
+      await updateProfile(result.user, {
+        displayName: fullname,
+      });
+
+      setUser(result.user);
+      console.log(result.user);
+      setLoading(false);
+    } catch (error) {
+      console.error("Error in sign up: ", error);
+      setLoading(false);
+    }
+  };
+
+  const signupRestuarant = async (
+    restuarantName: string,
+    email: string,
+    password: string,
+  ) => {
+    setLoading(true);
+    try {
+      const result = await createUserWithEmailAndPassword(
+        auth,
+        email,
+        password,
+      );
+
+      if (!result) {
+        console.log("Restuarant not created");
+      }
+
+      await updateProfile(result.user, {
+        displayName: restuarantName,
+      });
+
+      setUser(result.user);
+      setLoading(false);
+    } catch (error) {
+      console.error("Error in sign up: ", error);
+      setLoading(false);
+    }
+  };
 
   const forgotPassword = async () => {};
 
-  const signout = () => {};
+  const updatingEmail = async () => {
+    try {
+      if (user) {
+        await updateEmail(user, "admin@gmail.com");
+      }
+    } catch (error) {
+      console.error("Error updating email");
+    }
+  };
+
+  const updatingPassword = async () => {
+    try {
+      if (user) {
+        await updatePassword(user, "Admin123");
+      }
+    } catch (error) {
+      console.error("Error updating password");
+    }
+  };
+
+  const signout = () => {
+    signOut(auth);
+  };
 
   return (
     <AuthContext.Provider
       value={{
         user,
+        role,
         loading,
         login,
         signupUser,

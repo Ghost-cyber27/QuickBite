@@ -6,9 +6,10 @@ import {
   useEffect,
   useContext,
 } from "react";
+import { Carts } from "../types/types";
 
 interface CartType {
-  cart: any[];
+  cart: Carts[];
   loading: boolean;
   addToCart: () => void;
   removeFromCart: () => void;

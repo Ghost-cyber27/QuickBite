@@ -6,6 +6,7 @@ export type UserType = {
 
 export type RestuarantType = {
   Dashboard: undefined;
+  PostMenu: undefined;
   Settings: undefined;
 };
 
@@ -15,8 +16,118 @@ export type AuthType = {
   ForgotPassword: undefined;
 };
 
+export type AppType = {
+  UserTabs: undefined;
+  MenuDetails: {
+    id: string;
+    name: string;
+    price: number;
+    description: string;
+    restuarantName: string;
+    image: string;
+  };
+  Checkout: undefined;
+  Orders: undefined;
+};
+
+export type RestType = {
+  RestTabs: undefined;
+  MenuList: undefined;
+};
+
 export type RootNav = {
   Auth: undefined;
   UserTabs: undefined;
   RestTab: undefined; // Restuarant tab
+};
+
+export type Menu = {
+  id: string;
+  name: string;
+  price: number;
+  description: string;
+  restuarantName: string;
+  image: string;
+};
+
+// type Order = {
+//   id: string;
+//   name: string;
+//   price: number;
+//   quantity: number;
+//   rest_name: string;
+// };
+
+// export type Orders = {
+//   id: string;
+//   buyer_name: string;
+//   address: string;
+//   item: Order[];
+//   payment_method: string;
+//   price: number;
+// };
+
+export type Carts = {
+  id: string;
+  description: string;
+  image: string;
+  price: number;
+  name: string;
+  quantity: number;
+  rest_name: string;
+};
+
+export type User = {
+  id: string;
+  name: string;
+  email: string;
+  address: string;
+  role: "user";
+};
+
+export type Restaurant = {
+  id: string;
+  name: string;
+  email: string;
+  role: "restaurant";
+};
+
+export type OrderItem = {
+  menuItemId: string;
+  name: string;
+  price: number;
+  quantity: number;
+  image: string;
+};
+
+export type Order = {
+  id: string;
+  userId: string;
+  restaurantId: string;
+  restaurantName: string;
+
+  customer: {
+    name: string;
+    phone: string;
+    address: string;
+  };
+
+  items: OrderItem[];
+
+  totalPrice: number;
+  paymentMethod: string;
+
+  status: "pending" | "accepted" | "cancelled";
+
+  createdAt: Date;
+};
+
+export type CustomerOrder = {
+  id: string;
+  name: string;
+  price: number;
+  description: string;
+  restuarantName: string;
+  image: string;
+  status: "pending" | "accepted" | "cancelled";
 };

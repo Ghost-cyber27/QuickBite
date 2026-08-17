@@ -1,10 +1,31 @@
-import { View, Text, Modal, Button, StyleSheet } from "react-native";
+import {
+  View,
+  Text,
+  Modal,
+  Button,
+  StyleSheet,
+  ActivityIndicator,
+} from "react-native";
 import { useState } from "react";
 import { Image } from "expo-image";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
+
+export function Processing() {
+  const [pressed, setPressed] = useState(false);
+  return (
+    <View style={styles.container}>
+      <Button title="Process" onPress={() => setPressed(true)} />
+      {pressed ? (
+        <ActivityIndicator size={"large"} color={"red"} />
+      ) : (
+        <Text>Nothing to see</Text>
+      )}
+    </View>
+  );
+}
 
 export function Info() {
   const [visible, setVisible] = useState(false);
@@ -31,6 +52,13 @@ export function Loading() {
       />
     </View>
   );
+}
+
+export function Terms() {
+  const terms: string = `
+  lskndlvnsldvnlsdnvlsdnlvsndlnsdnlsndb
+  `;
+  return <Text>{terms}</Text>;
 }
 
 const styles = StyleSheet.create({

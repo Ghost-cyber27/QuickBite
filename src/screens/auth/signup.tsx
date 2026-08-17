@@ -60,14 +60,14 @@ export default function Signup() {
               ]}
               onPress={() => setOption(true)}
             >
-              <Text style={styles.optionText}>Restuarant</Text>
+              <Text style={styles.optionText}>Restaurant</Text>
             </TouchableOpacity>
           </View>
           {option ? (
             <>
               <View style={styles.content}>
                 <View style={styles.titleView}>
-                  <Text style={styles.title}>Sign Up Restuarant</Text>
+                  <Text style={styles.title}>Sign Up Restaurant</Text>
                 </View>
                 <View style={styles.inputView}>
                   <AntDesign
@@ -77,7 +77,7 @@ export default function Signup() {
                   />
                   <TextInput
                     style={styles.input}
-                    placeholder="Restuarant Name..."
+                    placeholder="Restaurant Name..."
                   />
                 </View>
                 <View style={styles.inputView}>
