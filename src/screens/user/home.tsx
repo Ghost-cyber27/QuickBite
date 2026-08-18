@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -18,6 +18,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { Menu, AppType } from "../../types/types";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
 import { Loading } from "../components/components";
+import { getMenu } from "../../utils/functions";
 
 type HomeType = NavigationProp<AppType, "UserTabs">;
 
@@ -62,15 +63,28 @@ export default function Home() {
   ];
   const navigation = useNavigation<HomeType>();
   const [loading, setLoading] = useState(false);
+  const [menuData, setMenuData] = useState<Menu[]>([]);
+
+  useEffect(() => {
+    setLoading(true);
+    const unsubscribe = getMenu((item) => {
+      setMenuData(item);
+    });
+    setLoading(false);
+
+    return unsubscribe;
+  }, []);
 
   if (loading) {
     return <Loading />;
   }
 
+  // git clone https://github.com/Ghost-cyber27/QuickBite
+
   return (
     <SafeAreaView style={styles.container}>
       <FlatList
-        data={data}
+        data={menuData}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <TouchableOpacity

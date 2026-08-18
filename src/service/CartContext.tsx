@@ -5,16 +5,21 @@ import {
   ReactNode,
   useEffect,
   useContext,
+  useMemo, // update
 } from "react";
-import { Carts } from "../types/types";
+import { Carts, Menu } from "../types/types"; // update
+import { gettingCart } from "../utils/functions"; // update
+import { useAuth } from "./AuthContext"; // update
+import { setDoc, updateDoc, doc } from "firebase/firestore"; // update
+import { db } from "./firebaseConfig"; // update
 
 interface CartType {
   cart: Carts[];
   loading: boolean;
-  addToCart: () => void;
+  addToCart: (menu: Menu) => void;
+  totalPrice: number;
   removeFromCart: () => void;
-  increaseQuantity: () => void;
-  decreaseQuantity: () => void;
+  updateQuantity: () => void;
 }
 
 interface CartProviderType {
@@ -36,26 +41,73 @@ export const useCart = () => {
 
 // creating component
 export function CartProvider({ children }: CartProviderType) {
-  const [cart, setCart] = useState<any[]>([]);
+  const [cart, setCart] = useState<Carts[]>([]);
   const [loading, setLoading] = useState(false);
+  const { user } = useAuth();
 
-  const addToCart = async () => {};
+  if (!user) {
+    return;
+  } // update
+
+  useEffect(() => {
+    const unsubscribe = gettingCart(user.uid, (item) => {
+      setLoading(true);
+      setCart(item);
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, []); // update
+
+  const totalPrice = useMemo(() => {
+    return cart.reduce((sum, item) => {
+      return sum + (item.price || 0) * (item.quantity || 0);
+    }, 0);
+  }, [cart]); // update
+
+  const addToCart = async (menu: Menu) => {
+    console.log("Adding to cart:", menu);
+    console.log("User ID:", user.uid);
+
+    try {
+      if (!user.uid || !menu.id) {
+        console.error("Missing User UID or Product ID");
+        return;
+      }
+
+      const itemRef = doc(db, "users", user.uid, "cart", menu.id);
+
+      const existingItem = cart.find((item: Carts) => item.id === menu.id);
+
+      if (existingItem) {
+        await updateDoc(itemRef, {
+          quantity: existingItem.quantity + 1,
+        });
+      } else {
+        await setDoc(itemRef, {
+          ...menu,
+          quantity: 1,
+        });
+      }
+    } catch (error) {
+      console.error("Error adding to cart: ", error);
+      throw error;
+    }
+  }; // update
 
   const removeFromCart = async () => {};
 
-  const increaseQuantity = async () => {};
-
-  const decreaseQuantity = async () => {};
+  const updateQuantity = async () => {};
 
   return (
     <CartContext.Provider
       value={{
         cart,
         loading,
+        totalPrice,
         addToCart,
         removeFromCart,
-        increaseQuantity,
-        decreaseQuantity,
+        updateQuantity,
       }}
     >
       {children}

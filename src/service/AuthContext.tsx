@@ -17,6 +17,7 @@ import {
   updatePassword,
 } from "firebase/auth";
 import { auth } from "./firebaseConfig";
+import { createUser, getUser } from "../utils/functions";
 
 interface AuthType {
   user: User | null;
@@ -77,11 +78,15 @@ export function AuthProvider({ children }: AuthProviderType) {
     try {
       const result = await signInWithEmailAndPassword(auth, email, password);
 
-      if (!result) {
+      const userRole = await getUser(email);
+
+      if (!userRole) {
         console.log("User not found");
+        return;
       }
 
       setUser(result.user);
+      setRole(userRole.role);
       console.log(result.user);
       setLoading(false);
     } catch (error) {
@@ -109,6 +114,8 @@ export function AuthProvider({ children }: AuthProviderType) {
       await updateProfile(result.user, {
         displayName: fullname,
       });
+
+      await createUser(fullname, "user", email);
 
       setUser(result.user);
       console.log(result.user);
@@ -139,6 +146,8 @@ export function AuthProvider({ children }: AuthProviderType) {
       await updateProfile(result.user, {
         displayName: restuarantName,
       });
+
+      await createUser(restuarantName, "restaurant", email);
 
       setUser(result.user);
       setLoading(false);

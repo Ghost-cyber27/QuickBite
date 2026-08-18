@@ -28,6 +28,8 @@ export default function Profile() {
   const navigation = useNavigation<ProfileNav>();
   const { user } = useAuth();
 
+  // https://github.com/Ghost-cyber27/QuickBite
+
   return (
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>

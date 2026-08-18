@@ -50,6 +50,7 @@ export type Menu = {
   image: string;
 };
 
+export type CreateMenu = Omit<Menu, "id">;
 // type Order = {
 //   id: string;
 //   name: string;
@@ -74,15 +75,14 @@ export type Carts = {
   price: number;
   name: string;
   quantity: number;
-  rest_name: string;
+  restaurant_name: string;
 };
 
 export type User = {
   id: string;
   name: string;
   email: string;
-  address: string;
-  role: "user";
+  role: "user" | "restaurant";
 };
 
 export type Restaurant = {
@@ -124,10 +124,12 @@ export type Order = {
 
 export type CustomerOrder = {
   id: string;
+  userId: string;
   name: string;
   price: number;
   description: string;
   restuarantName: string;
   image: string;
   status: "pending" | "accepted" | "cancelled";
+  createdAt: Date;
 };

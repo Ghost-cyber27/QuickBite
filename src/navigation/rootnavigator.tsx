@@ -79,7 +79,7 @@ export const RootNavigation = () => {
   const { user, role } = useAuth();
   return (
     <NavigationContainer>
-      <AppStack />
+      <RestStack />
     </NavigationContainer>
   );
 };
