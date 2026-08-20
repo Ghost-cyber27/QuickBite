@@ -23,7 +23,7 @@ export type AppType = {
     name: string;
     price: number;
     description: string;
-    restuarantName: string;
+    restaurantName: string;
     image: string;
   };
   Checkout: undefined;
@@ -46,7 +46,7 @@ export type Menu = {
   name: string;
   price: number;
   description: string;
-  restuarantName: string;
+  restaurantName: string;
   image: string;
 };
 

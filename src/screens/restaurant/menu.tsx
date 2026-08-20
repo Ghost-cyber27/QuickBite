@@ -21,11 +21,15 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import { Loading } from "../components/components";
+import { uploadImg, pickImage } from "../../utils/functions";
 
 export default function PostMenu() {
   const [img, setImg] = useState();
   const [pressed, setPressed] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [imgUri, setImgUri] = useState("");
+
+  const uploadingImage = () => {};
 
   if (loading) {
     return <Loading />;
@@ -58,7 +62,7 @@ export default function PostMenu() {
                 style={styles.textInput}
                 placeholder="Description..."
               />
-              <TouchableOpacity style={styles.btn}>
+              <TouchableOpacity style={styles.btn} onPress={uploadingImage}>
                 <Text style={styles.btnText}>Post Menu</Text>
               </TouchableOpacity>
             </View>

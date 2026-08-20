@@ -21,6 +21,8 @@ import { COLORS } from "../../utils/color";
 import { Ionicons, AntDesign } from "@expo/vector-icons";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
 import { AuthType } from "../../types/types";
+import { useAuth } from "../../service/AuthContext";
+import { Loading } from "../components/components";
 
 type SignupNav = NavigationProp<AuthType, "Signup">;
 
@@ -28,6 +30,14 @@ export default function Signup() {
   const [option, setOption] = useState(false);
   const [seePass, setSeePass] = useState(true);
   const navigation = useNavigation<SignupNav>();
+  const { loading, signupRestuarant, signupUser } = useAuth();
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+
+  if (loading) {
+    return <Loading />;
+  }
 
   return (
     <KeyboardAvoidingView
@@ -78,6 +88,7 @@ export default function Signup() {
                   <TextInput
                     style={styles.input}
                     placeholder="Restaurant Name..."
+                    onChangeText={(text) => setName(text)}
                   />
                 </View>
                 <View style={styles.inputView}>
@@ -86,7 +97,11 @@ export default function Signup() {
                     size={24}
                     color={`${COLORS.altColor}`}
                   />
-                  <TextInput style={styles.input} placeholder="Email..." />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Email..."
+                    onChangeText={(text) => setEmail(text)}
+                  />
                 </View>
                 <View style={styles.inputView}>
                   <Ionicons
@@ -98,6 +113,7 @@ export default function Signup() {
                     style={styles.input}
                     placeholder="Password..."
                     secureTextEntry={seePass}
+                    onChangeText={(text) => setPassword(text)}
                   />
                   {seePass ? (
                     <Ionicons
@@ -113,7 +129,10 @@ export default function Signup() {
                     />
                   )}
                 </View>
-                <TouchableOpacity style={styles.btn}>
+                <TouchableOpacity
+                  style={styles.btn}
+                  onPress={() => signupRestuarant(name, email, password)}
+                >
                   <Text style={styles.btnText}>Sign Up</Text>
                 </TouchableOpacity>
                 <TouchableOpacity
@@ -141,7 +160,11 @@ export default function Signup() {
                     size={24}
                     color={`${COLORS.altColor}`}
                   />
-                  <TextInput style={styles.input} placeholder="Full Name..." />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Full Name..."
+                    onChangeText={(text) => setName(text)}
+                  />
                 </View>
                 <View style={styles.inputView}>
                   <Ionicons
@@ -149,7 +172,11 @@ export default function Signup() {
                     size={24}
                     color={`${COLORS.altColor}`}
                   />
-                  <TextInput style={styles.input} placeholder="Email..." />
+                  <TextInput
+                    style={styles.input}
+                    placeholder="Email..."
+                    onChangeText={(text) => setEmail(text)}
+                  />
                 </View>
                 <View style={styles.inputView}>
                   <AntDesign
@@ -161,6 +188,7 @@ export default function Signup() {
                     style={styles.input}
                     placeholder="Password..."
                     secureTextEntry={seePass}
+                    onChangeText={(text) => setPassword(text)}
                   />
                   {seePass ? (
                     <Ionicons
@@ -176,7 +204,10 @@ export default function Signup() {
                     />
                   )}
                 </View>
-                <TouchableOpacity style={styles.btn}>
+                <TouchableOpacity
+                  style={styles.btn}
+                  onPress={() => signupUser(name, email, password)}
+                >
                   <Text style={styles.btnText}>Sign Up</Text>
                 </TouchableOpacity>
                 <TouchableOpacity

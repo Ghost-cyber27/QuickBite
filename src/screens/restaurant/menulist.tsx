@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { View, Text, StyleSheet, FlatList, Image } from "react-native";
 import { Menu } from "../../types/types";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,52 +7,60 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import { COLORS } from "../../utils/color";
+import { getSpecificMenu, deleteMenu } from "../../utils/functions";
+import { useAuth } from "../../service/AuthContext";
 
 export function MenuList() {
-  const menu: Menu[] = [
-    {
-      id: "1",
-      image: "",
-      description: "lkdnvldsnlvksdv",
-      name: "Fried Rice",
-      price: 2000,
-      restuarantName: "The Place",
-    },
-    {
-      id: "2",
-      image: "",
-      description: "ldlvsldvnlsdv",
-      name: "Pounded Yam",
-      price: 2000,
-      restuarantName: "The Place",
-    },
-    {
-      id: "3",
-      image: "",
-      description: ";sd;vs;dv;sdv",
-      name: "Beans",
-      price: 2000,
-      restuarantName: "The Place",
-    },
-  ];
+  const { user } = useAuth();
+
+  const [myMenu, setMyMenu] = useState<Menu[]>([]);
+
+  if (!myMenu) {
+    return (
+      <View
+        style={{
+          flex: 1,
+          backgroundColor: "white",
+          alignItems: "center",
+          justifyContent: "center",
+        }}
+      >
+        <Text>No Menu Items</Text>
+      </View>
+    );
+  }
+
+  useEffect(() => {
+    const settingMenu = async () => {
+      if (user && user.displayName) {
+        const result = await getSpecificMenu(user.displayName);
+        setMyMenu(result);
+      }
+    };
+
+    settingMenu();
+  }, [user]);
+
   return (
     <View style={styles.container}>
       <FlatList
-        data={menu}
+        data={myMenu}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <Image
-              style={styles.cardImg}
-              source={require("../../../assets/profile.jpg")}
-            />
+            <Image style={styles.cardImg} source={{ uri: item.image }} />
             <View style={{ width: wp("53%") }}>
               <Text style={styles.cardTitle}>{item.name}</Text>
               <Text style={styles.cardPrice}>₦{item.price}</Text>
               <Text style={styles.cardText}>{item.description}</Text>
             </View>
             <View style={styles.bin}>
-              <Ionicons name="trash-bin" size={24} color={"red"} />
+              <Ionicons
+                name="trash-bin"
+                size={24}
+                color={"red"}
+                onPress={() => deleteMenu(item.id)}
+              />
             </View>
           </View>
         )}

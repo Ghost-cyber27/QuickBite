@@ -18,44 +18,46 @@ import { COLORS } from "../../utils/color";
 import { useNavigation, NavigationProp } from "@react-navigation/native";
 import { AppType } from "../../types/types";
 import { useCart } from "../../service/CartContext";
+import { Loading } from "../components/components";
+import { shorten } from "../../utils/functions";
 
 type CartType = NavigationProp<AppType, "UserTabs">;
 
 export default function Cart() {
-  const data: Carts[] = [
-    {
-      id: "1",
-      description: "qwiidvpdvs",
-      image:
-        "https://img.magnific.com/free-photo/pasta-spaghetti-with-shrimps-tomato-sauce-served-plate-dark-surface-closeup_1220-5409.jpg",
-      name: "Fried Rice",
-      price: 2343,
-      quantity: 1,
-      rest_name: "The Place",
-    },
-    {
-      id: "2",
-      description: "kokklkdvsd",
-      image:
-        "https://img.magnific.com/free-photo/pasta-spaghetti-with-shrimps-tomato-sauce-served-plate-dark-surface-closeup_1220-5409.jpg",
-      name: "Jollof Rice",
-      price: 2343,
-      quantity: 1,
-      rest_name: "Winnys",
-    },
-    {
-      id: "3",
-      description: "lkdvlkdlkvsd",
-      image:
-        "https://img.magnific.com/free-photo/pasta-spaghetti-with-shrimps-tomato-sauce-served-plate-dark-surface-closeup_1220-5409.jpg",
-      name: "Beans",
-      price: 2343,
-      quantity: 1,
-      rest_name: "Chicken Republic",
-    },
-  ];
+  // const data: Carts[] = [
+  //   {
+  //     id: "1",
+  //     description: "qwiidvpdvs",
+  //     image:
+  //       "https://img.magnific.com/free-photo/pasta-spaghetti-with-shrimps-tomato-sauce-served-plate-dark-surface-closeup_1220-5409.jpg",
+  //     name: "Fried Rice",
+  //     price: 2343,
+  //     quantity: 1,
+  //     rest_name: "The Place",
+  //   },
+  //   {
+  //     id: "2",
+  //     description: "kokklkdvsd",
+  //     image:
+  //       "https://img.magnific.com/free-photo/pasta-spaghetti-with-shrimps-tomato-sauce-served-plate-dark-surface-closeup_1220-5409.jpg",
+  //     name: "Jollof Rice",
+  //     price: 2343,
+  //     quantity: 1,
+  //     rest_name: "Winnys",
+  //   },
+  //   {
+  //     id: "3",
+  //     description: "lkdvlkdlkvsd",
+  //     image:
+  //       "https://img.magnific.com/free-photo/pasta-spaghetti-with-shrimps-tomato-sauce-served-plate-dark-surface-closeup_1220-5409.jpg",
+  //     name: "Beans",
+  //     price: 2343,
+  //     quantity: 1,
+  //     rest_name: "Chicken Republic",
+  //   },
+  // ];
   const navigation = useNavigation<CartType>();
-  const { cart, loading, decreaseQuantity, increaseQuantity, removeFromCart } =
+  const { cart, loading, updateQuantity, removeFromCart, totalPrice } =
     useCart();
 
   if (cart.length == 0) {
@@ -73,6 +75,10 @@ export default function Cart() {
     );
   }
 
+  if (loading) {
+    return <Loading />;
+  }
+
   return (
     <View style={styles.container}>
       <FlatList
@@ -81,11 +87,11 @@ export default function Cart() {
         renderItem={({ item }) => (
           <View style={styles.card}>
             {/* <Image source={{ uri: item.image }} /> */}
-            <View style={styles.cardImg}></View>
+            <Image style={styles.cardImg} source={{ uri: item.image }} />
             <View>
               <Text style={styles.cardTitle}>{item.name}</Text>
               <Text style={styles.cardPrice}>₦{item.price}</Text>
-              <Text style={styles.cardText}>{item.description}</Text>
+              <Text style={styles.cardText}>{shorten(item.description)}</Text>
               <View style={styles.rowView}>
                 <View style={styles.iconView}>
                   <TouchableOpacity style={styles.iconBtn}>
@@ -110,12 +116,12 @@ export default function Cart() {
               </View>
               <View style={styles.footerView}>
                 <Text style={styles.fText}>SubTotal:</Text>
-                <Text style={styles.fText}>ddsd</Text>
+                <Text style={styles.fText}>₦{totalPrice}</Text>
               </View>
               <View></View>
               <View style={styles.footerView}>
                 <Text style={styles.fText}>Total:</Text>
-                <Text style={styles.fText}>ddsd</Text>
+                <Text style={styles.fText}>₦{totalPrice}</Text>
               </View>
             </View>
             <View style={styles.btnView}>

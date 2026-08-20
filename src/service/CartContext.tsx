@@ -45,11 +45,11 @@ export function CartProvider({ children }: CartProviderType) {
   const [loading, setLoading] = useState(false);
   const { user } = useAuth();
 
-  if (!user) {
-    return;
-  } // update
-
   useEffect(() => {
+    if (!user) {
+      setCart([]);
+      return;
+    }
     const unsubscribe = gettingCart(user.uid, (item) => {
       setLoading(true);
       setCart(item);
@@ -57,7 +57,7 @@ export function CartProvider({ children }: CartProviderType) {
     });
 
     return unsubscribe;
-  }, []); // update
+  }, [user]); // update
 
   const totalPrice = useMemo(() => {
     return cart.reduce((sum, item) => {
@@ -66,6 +66,9 @@ export function CartProvider({ children }: CartProviderType) {
   }, [cart]); // update
 
   const addToCart = async (menu: Menu) => {
+    if (!user) {
+      return;
+    }
     console.log("Adding to cart:", menu);
     console.log("User ID:", user.uid);
 
@@ -89,8 +92,10 @@ export function CartProvider({ children }: CartProviderType) {
           quantity: 1,
         });
       }
+      alert("Successfully added to cart");
     } catch (error) {
       console.error("Error adding to cart: ", error);
+      alert("Item did not add in your cart");
       throw error;
     }
   }; // update

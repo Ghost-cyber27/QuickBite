@@ -15,13 +15,47 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "../../service/AuthContext";
 import { useCart } from "../../service/CartContext";
+import { Loading } from "../components/components";
+import { useNavigation } from "@react-navigation/native";
+import { usePaystack } from "react-native-paystack-webview";
 
 export default function Checkout() {
   const [addr, setAddr] = useState(false);
   const [location, setLocation] = useState("");
   const [toggle, setToggle] = useState(false);
   const { user } = useAuth();
-  const { cart } = useCart();
+  const { cart, totalPrice } = useCart();
+  const [loading, setLoading] = useState(false);
+  const [receipt, setRecipt] = useState(false);
+  const navigation = useNavigation();
+  const { popup } = usePaystack();
+
+  const payment = () => {
+    setLoading(true);
+    if (toggle) {
+      if (user?.email) {
+        popup.checkout({
+          email: user?.email,
+          amount: totalPrice,
+          onSuccess: () => {},
+          onCancel: () => {},
+        });
+        setLoading(false);
+      }
+    } else {
+      setLoading(false);
+    }
+  };
+
+  const done = () => {
+    setRecipt(false);
+    // remove cart
+    navigation.goBack();
+  };
+
+  if (loading) {
+    return <Loading />;
+  }
 
   return (
     <View style={styles.container}>
@@ -61,16 +95,16 @@ export default function Checkout() {
         </View>
         <View style={styles.footerView}>
           <Text style={styles.fText}>SubTotal:</Text>
-          <Text style={styles.fText}>ddsd</Text>
+          <Text style={styles.fText}>{totalPrice}</Text>
         </View>
         <View></View>
         <View style={styles.footerView}>
           <Text style={styles.fText}>Total:</Text>
-          <Text style={styles.fText}>ddsd</Text>
+          <Text style={styles.fText}>{totalPrice}</Text>
         </View>
       </View>
       <View style={styles.btnView}>
-        <TouchableOpacity style={styles.btn}>
+        <TouchableOpacity style={styles.btn} onPress={payment}>
           <Text style={styles.btnText}>Pay</Text>
         </TouchableOpacity>
       </View>
@@ -88,6 +122,17 @@ export default function Checkout() {
           >
             <Text style={styles.modalBtnText}>Add Address</Text>
           </TouchableOpacity>
+        </View>
+      </Modal>
+      <Modal visible={receipt} animationType="fade" transparent>
+        <View style={styles.receiptContainer}>
+          <View style={styles.receiptView}>
+            <Ionicons name="checkmark-circle" size={100} color={"green"} />
+            <Text style={styles.receiptText}>Successfully Made your Order</Text>
+            <TouchableOpacity style={styles.receiptBtn} onPress={done}>
+              <Text style={styles.receiptBtnText}>Okay</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </Modal>
     </View>
@@ -204,5 +249,37 @@ const styles = StyleSheet.create({
     fontSize: 18,
     color: "white",
     fontWeight: "600",
+  },
+  receiptContainer: {
+    justifyContent: "center",
+    alignItems: "center",
+    flex: 1,
+    backgroundColor: "#bababa78",
+  },
+  receiptView: {
+    width: wp("70%"),
+    height: hp("45%"),
+    borderRadius: 10,
+    backgroundColor: "white",
+    alignItems: "center",
+    paddingTop: hp("5%"),
+    gap: hp("4%"),
+  },
+  receiptText: {
+    fontSize: 18,
+    fontWeight: "600",
+  },
+  receiptBtn: {
+    width: wp("50%"),
+    height: hp("7%"),
+    borderRadius: 10,
+    backgroundColor: COLORS.bgColor,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  receiptBtnText: {
+    fontSize: 18,
+    fontWeight: "600",
+    color: "white",
   },
 });

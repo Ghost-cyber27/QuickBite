@@ -91,6 +91,7 @@ export function AuthProvider({ children }: AuthProviderType) {
       setLoading(false);
     } catch (error) {
       console.error("Error logging: ", error);
+      alert(error);
       setLoading(false);
     }
   };
@@ -118,10 +119,12 @@ export function AuthProvider({ children }: AuthProviderType) {
       await createUser(fullname, "user", email);
 
       setUser(result.user);
+      setRole("user");
       console.log(result.user);
       setLoading(false);
     } catch (error) {
       console.error("Error in sign up: ", error);
+      alert(error);
       setLoading(false);
     }
   };
@@ -150,9 +153,11 @@ export function AuthProvider({ children }: AuthProviderType) {
       await createUser(restuarantName, "restaurant", email);
 
       setUser(result.user);
+      setRole("restaurant");
       setLoading(false);
     } catch (error) {
       console.error("Error in sign up: ", error);
+      alert(error);
       setLoading(false);
     }
   };

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useCallback } from "react";
 import {
   View,
   Text,
@@ -15,11 +15,23 @@ import {
 import { COLORS } from "../../utils/color";
 import { Order, Menu, OrderItem } from "../../types/types";
 import { Ionicons } from "@expo/vector-icons";
-import { shorten } from "../../utils/functions";
+import {
+  shorten,
+  getRestaurantOrders,
+  updateRestaurantOrder,
+} from "../../utils/functions";
+import { useAuth } from "../../service/AuthContext";
+import { useFocusEffect } from "@react-navigation/native";
 // how do i add a collasaple card
 
 export default function Dashboard() {
   const [expand, setExpand] = useState<string>("");
+  const [orders, setOrders] = useState<Order[]>([]);
+  const { user } = useAuth();
+
+  if (!user) {
+    return;
+  }
 
   const dummyOrders: Order[] = [
     {
@@ -195,7 +207,30 @@ export default function Dashboard() {
     setExpand((prev) => (prev === id ? "" : id));
   };
 
-  //const order_data: any[] = dummyOrders.map((item) => item.items);
+  if (orders.length == 0) {
+    return (
+      <View
+        style={[
+          styles.container,
+          { alignItems: "center", justifyContent: "center" },
+        ]}
+      >
+        <Text style={styles.headerTitle}>You have no Orders</Text>
+      </View>
+    );
+  }
+
+  useFocusEffect(
+    useCallback(() => {
+      const getOrders = async () => {
+        const result = await getRestaurantOrders(user?.uid);
+        setOrders(result);
+      };
+
+      getOrders();
+    }, [orders]),
+  );
+
   return (
     <SafeAreaView style={styles.container}>
       <FlatList
@@ -267,10 +302,20 @@ export default function Dashboard() {
                     </Text>
                     {item.status == "pending" && (
                       <View style={{ flexDirection: "row", gap: wp("2%") }}>
-                        <TouchableOpacity style={styles.statusBtn1}>
+                        <TouchableOpacity
+                          style={styles.statusBtn1}
+                          onPress={() =>
+                            updateRestaurantOrder(item.id, "accepted")
+                          }
+                        >
                           <Text style={styles.statusBtnText}>Accept</Text>
                         </TouchableOpacity>
-                        <TouchableOpacity style={styles.statusBtn2}>
+                        <TouchableOpacity
+                          style={styles.statusBtn2}
+                          onPress={() =>
+                            updateRestaurantOrder(item.id, "cancelled")
+                          }
+                        >
                           <Text style={styles.statusBtnText}>Cancel</Text>
                         </TouchableOpacity>
                       </View>

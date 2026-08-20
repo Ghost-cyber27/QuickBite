@@ -23,44 +23,6 @@ import { getMenu } from "../../utils/functions";
 type HomeType = NavigationProp<AppType, "UserTabs">;
 
 export default function Home() {
-  const data: Menu[] = [
-    {
-      id: "1",
-      name: "Fried Rice",
-      description: "sdvdvsdv",
-      price: 2443,
-      image:
-        "https://img.magnific.com/free-photo/pasta-spaghetti-with-shrimps-tomato-sauce-served-plate-dark-surface-closeup_1220-5409.jpg",
-      restuarantName: "The Place",
-    },
-    {
-      id: "2",
-      name: "Joloff Rice",
-      description: "sdvdvsdv",
-      price: 2443,
-      image:
-        "https://img.magnific.com/free-photo/pasta-spaghetti-with-shrimps-tomato-sauce-served-plate-dark-surface-closeup_1220-5409.jpg",
-      restuarantName: "The Place",
-    },
-    {
-      id: "3",
-      name: "Fried Rice",
-      description: "sdvdvsdv",
-      price: 2443,
-      image:
-        "https://img.magnific.com/free-photo/pasta-spaghetti-with-shrimps-tomato-sauce-served-plate-dark-surface-closeup_1220-5409.jpg",
-      restuarantName: "The Place",
-    },
-    {
-      id: "4",
-      name: "Joloff Rice",
-      description: "sdvdvsdv",
-      price: 2443,
-      image:
-        "https://img.magnific.com/free-photo/pasta-spaghetti-with-shrimps-tomato-sauce-served-plate-dark-surface-closeup_1220-5409.jpg",
-      restuarantName: "The Place",
-    },
-  ];
   const navigation = useNavigation<HomeType>();
   const [loading, setLoading] = useState(false);
   const [menuData, setMenuData] = useState<Menu[]>([]);
@@ -75,9 +37,9 @@ export default function Home() {
     return unsubscribe;
   }, []);
 
-  if (loading) {
-    return <Loading />;
-  }
+  // if (loading) {
+  //   return <Loading />;
+  // }
 
   // git clone https://github.com/Ghost-cyber27/QuickBite
 
@@ -96,7 +58,7 @@ export default function Home() {
                 description: item.description,
                 image: item.image,
                 price: item.price,
-                restuarantName: item.restuarantName,
+                restaurantName: item.restaurantName,
               })
             }
           >

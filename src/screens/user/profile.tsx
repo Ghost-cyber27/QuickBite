@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Modal,
   TextInput,
+  ScrollView,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -26,7 +27,7 @@ export default function Profile() {
   const [terms, setTerms] = useState(false);
   const [passBtn, setPassBtn] = useState(false);
   const navigation = useNavigation<ProfileNav>();
-  const { user } = useAuth();
+  const { user, signout } = useAuth();
 
   // https://github.com/Ghost-cyber27/QuickBite
 
@@ -60,7 +61,7 @@ export default function Profile() {
           <Ionicons name="book-outline" size={24} />
           <Text style={styles.optionText}>Term & Condition</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.logoutBtn}>
+        <TouchableOpacity style={styles.logoutBtn} onPress={() => signout()}>
           <Ionicons name="log-out-outline" size={24} color={"white"} />
           <Text style={styles.logoutText}>Log Out</Text>
         </TouchableOpacity>
@@ -95,8 +96,12 @@ export default function Profile() {
           </TouchableOpacity>
         </View>
       </Modal>
-      <Modal visible={terms} animationType="slide">
-        <View style={styles.modalView2}>
+      <Modal
+        visible={false}
+        animationType="slide"
+        onRequestClose={() => setTerms(false)}
+      >
+        <ScrollView contentContainerStyle={styles.modalView2}>
           <Text style={styles.modalText}>Terms and Conditions</Text>
           <Terms />
           <TouchableOpacity
@@ -105,7 +110,7 @@ export default function Profile() {
           >
             <Text style={styles.modalBtnText}>Exit</Text>
           </TouchableOpacity>
-        </View>
+        </ScrollView>
       </Modal>
     </SafeAreaView>
   );

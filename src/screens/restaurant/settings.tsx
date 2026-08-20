@@ -26,7 +26,7 @@ export default function Settings() {
   const [terms, setTerms] = useState(false);
   const [passBtn, setPassBtn] = useState(false);
   const navigation = useNavigation<SettingsNav>();
-  const { user, loading } = useAuth();
+  const { user, loading, signout } = useAuth();
 
   if (loading) {
     return <Loading />;
@@ -62,7 +62,7 @@ export default function Settings() {
           <Ionicons name="book-outline" size={24} />
           <Text style={styles.optionText}>Term & Condition</Text>
         </TouchableOpacity>
-        <TouchableOpacity style={styles.logoutBtn}>
+        <TouchableOpacity style={styles.logoutBtn} onPress={() => signout()}>
           <Ionicons name="log-out-outline" size={24} color={"white"} />
           <Text style={styles.logoutText}>Log Out</Text>
         </TouchableOpacity>
@@ -77,7 +77,6 @@ export default function Settings() {
           <TextInput style={styles.modalInput} placeholder={`email`} />
           {passBtn && (
             <>
-              <TextInput style={styles.modalInput} placeholder="Old Password" />
               <TextInput style={styles.modalInput} placeholder="New Password" />
             </>
           )}

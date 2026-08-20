@@ -8,12 +8,15 @@ import { AppType } from "../../types/types";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { COLORS } from "../../utils/color";
 import { Ionicons, AntDesign } from "@expo/vector-icons";
+import { useCart } from "../../service/CartContext";
 
 type DetailsType = RouteProp<AppType, "MenuDetails">;
 
 export default function MenuDetails() {
   const route = useRoute<DetailsType>();
-  const { id, name, image, price, description, restuarantName } = route.params;
+  const { id, name, image, price, description, restaurantName } = route.params;
+  const { addToCart } = useCart();
+
   return (
     <View style={styles.container}>
       <View>
@@ -36,10 +39,22 @@ export default function MenuDetails() {
           }}
         >
           <AntDesign name="shop" size={24} color={COLORS.altColor} />
-          <Text style={styles.text}>{restuarantName}</Text>
+          <Text style={styles.text}>{restaurantName}</Text>
         </View>
         <View style={styles.btnView}>
-          <TouchableOpacity style={styles.btn}>
+          <TouchableOpacity
+            style={styles.btn}
+            onPress={() =>
+              addToCart({
+                description: description,
+                id: id,
+                image: image,
+                name: name,
+                price: price,
+                restaurantName: restaurantName,
+              })
+            }
+          >
             <Text style={styles.btnText}>Add To Cart</Text>
           </TouchableOpacity>
         </View>
@@ -78,6 +93,7 @@ const styles = StyleSheet.create({
   },
   text: {
     fontSize: 16,
+    color: "black",
   },
   textView: {
     padding: "3%",

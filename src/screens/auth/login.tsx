@@ -23,6 +23,7 @@ import { COLORS } from "../../utils/color";
 import { Formik } from "formik";
 import { string, object } from "yup";
 import { useAuth } from "../../service/AuthContext";
+import { Loading } from "../components/components";
 
 type LoginNav = NavigationProp<AuthType, "Login">;
 
@@ -36,6 +37,11 @@ const LoginSchema = object({
 export default function Login() {
   const navigation = useNavigation<LoginNav>();
   const { login, loading } = useAuth();
+
+  if (loading) {
+    return <Loading />;
+  }
+
   return (
     <KeyboardAvoidingView
       style={{ flex: 1 }}
@@ -52,6 +58,7 @@ export default function Login() {
             validationSchema={LoginSchema}
             onSubmit={(values) => {
               console.log(values);
+              login(values.email, values.password);
             }}
           >
             {({ errors, touched, handleChange, handleSubmit, values }) => (
