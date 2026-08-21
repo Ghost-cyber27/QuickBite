@@ -14,7 +14,8 @@ type DetailsType = RouteProp<AppType, "MenuDetails">;
 
 export default function MenuDetails() {
   const route = useRoute<DetailsType>();
-  const { id, name, image, price, description, restaurantName } = route.params;
+  const { id, name, image, price, description, restaurantName, restaurantId } =
+    route.params;
   const { addToCart } = useCart();
 
   return (
@@ -52,6 +53,7 @@ export default function MenuDetails() {
                 name: name,
                 price: price,
                 restaurantName: restaurantName,
+                restaurantId: restaurantId,
               })
             }
           >

@@ -5,6 +5,7 @@ import {
   FlatList,
   TouchableOpacity,
   Image,
+  Alert,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import {
@@ -94,15 +95,35 @@ export default function Cart() {
               <Text style={styles.cardText}>{shorten(item.description)}</Text>
               <View style={styles.rowView}>
                 <View style={styles.iconView}>
-                  <TouchableOpacity style={styles.iconBtn}>
+                  <TouchableOpacity
+                    style={styles.iconBtn}
+                    onPress={() => updateQuantity(item.id, item.quantity + 1)}
+                  >
                     <Ionicons name="add" size={20} />
                   </TouchableOpacity>
                   <Text>{item.quantity}</Text>
-                  <TouchableOpacity style={styles.iconBtn}>
+                  <TouchableOpacity
+                    style={styles.iconBtn}
+                    onPress={() => updateQuantity(item.id, item.quantity - 1)}
+                  >
                     <AntDesign name="minus" size={20} />
                   </TouchableOpacity>
                 </View>
-                <Ionicons name="trash-bin-outline" size={24} color={"red"} />
+                <Ionicons
+                  name="trash-bin-outline"
+                  size={24}
+                  color={"red"}
+                  onPress={() =>
+                    Alert.alert(
+                      "Delete Cart",
+                      "Are you sure you want to delete this cart ?",
+                      [
+                        { text: "Yes", onPress: () => removeFromCart(item.id) },
+                        { text: "No", onPress: () => console.log("No") },
+                      ],
+                    )
+                  }
+                />
               </View>
             </View>
           </View>
@@ -217,5 +238,3 @@ const styles = StyleSheet.create({
     color: "white",
   },
 });
-
-// i clone a project from github and the owner recently updated it, how do i fetch it and merge it with what i have without any issues

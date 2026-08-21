@@ -22,6 +22,7 @@ import {
   Carts,
   CustomerOrder,
   CreateCustomerOrder,
+  CreateOrder,
   Order,
 } from "../types/types";
 
@@ -186,44 +187,39 @@ export const updateQuantity = async (
 
     if (quantity <= 0) {
       // delete doc
+      await deleteDoc(ref);
+      return;
     }
 
     // update doc
+    await updateDoc(ref, {
+      quantity,
+    });
   } catch (error) {
     console.error("Error updating cart quantity: ", error);
     throw error;
   }
 };
 
-export const removeCart = async () => {};
-
-export const getUserOrders = async (uid: string): Promise<CustomerOrder[]> => {
+export const removeCart = async (uid: string) => {
   try {
-    const ref = query(
-      collection(db, "users", uid, "orders", uid),
-      where("userId", "==", uid),
-      orderBy("createdAt", "asc"),
-    );
+    const cartRef = collection(db, "users", uid, "cart");
+    const snapshot = await getDocs(cartRef);
 
-    const result = await getDocs(ref);
-
-    if (!result) {
-      return [];
-    }
-
-    return result.docs.map((item) => ({
-      id: item.id,
-      ...item.data(),
-    })) as CustomerOrder[];
+    await Promise.all(snapshot.docs.map((item) => deleteDoc(item.ref)));
   } catch (error) {
-    console.error("Error getting orders: ", error);
+    console.error("Error removing cart:", error);
     throw error;
   }
 };
 
-export const getRestaurantOrders = async (uid: string): Promise<Order[]> => {
+export const getUserOrders = async (uid: string): Promise<Order[]> => {
   try {
-    const ref = collection(db, "users", uid, "orders");
+    const ref = query(
+      collection(db, "orders"),
+      where("userId", "==", uid),
+      orderBy("createdAt", "asc"),
+    );
 
     const result = await getDocs(ref);
 
@@ -241,9 +237,47 @@ export const getRestaurantOrders = async (uid: string): Promise<Order[]> => {
   }
 };
 
-export const addUserOrders = async (data: CreateCustomerOrder) => {};
+export const getRestaurantOrders = async (uid: string): Promise<Order[]> => {
+  try {
+    const ref = query(
+      collection(db, "orders"),
+      where("restaurantId", "==", uid),
+    );
 
-export const addRestaurantOrders = async (data: Order) => {};
+    const result = await getDocs(ref);
+
+    if (!result) {
+      return [];
+    }
+
+    return result.docs.map((item) => ({
+      id: item.id,
+      ...item.data(),
+    })) as Order[];
+  } catch (error) {
+    console.error("Error getting orders: ", error);
+    throw error;
+  }
+};
+
+export const addOrders = async (data: CreateOrder) => {
+  try {
+    const ref = collection(db, "orders");
+
+    const docRef = await addDoc(ref, {
+      ...data,
+      createdAt: new Date(),
+    });
+
+    return {
+      id: docRef.id,
+      ...data,
+    };
+  } catch (error) {
+    console.error("Error adding restaurant order:", error);
+    throw error;
+  }
+};
 
 export const updateRestaurantOrder = async (id: string, status: string) => {
   try {

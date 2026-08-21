@@ -24,6 +24,7 @@ export type AppType = {
     price: number;
     description: string;
     restaurantName: string;
+    restaurantId: string;
     image: string;
   };
   Checkout: undefined;
@@ -47,6 +48,7 @@ export type Menu = {
   price: number;
   description: string;
   restaurantName: string;
+  restaurantId: string;
   image: string;
 };
 
@@ -75,7 +77,8 @@ export type Carts = {
   price: number;
   name: string;
   quantity: number;
-  restaurant_name: string;
+  restaurantName: string;
+  restaurantId: string;
 };
 
 export type User = {
@@ -114,7 +117,7 @@ export type Order = {
   items: OrderItem[];
 
   totalPrice: number;
-  paymentMethod: string;
+  paymentMethod: "card" | "cash";
 
   status: "pending" | "accepted" | "cancelled";
 

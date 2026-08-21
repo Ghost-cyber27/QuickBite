@@ -64,6 +64,9 @@ export function AuthProvider({ children }: AuthProviderType) {
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
       try {
+        // add role
+        const userRole = await getUser(firebaseUser?.email ?? "");
+        setRole(userRole?.role ?? "");
         setUser(firebaseUser);
       } catch (error) {
         console.error("Error in auth state change:", error);
@@ -85,8 +88,8 @@ export function AuthProvider({ children }: AuthProviderType) {
         return;
       }
 
-      setUser(result.user);
       setRole(userRole.role);
+      setUser(result.user);
       console.log(result.user);
       setLoading(false);
     } catch (error) {
@@ -118,8 +121,8 @@ export function AuthProvider({ children }: AuthProviderType) {
 
       await createUser(fullname, "user", email);
 
-      setUser(result.user);
       setRole("user");
+      setUser(result.user);
       console.log(result.user);
       setLoading(false);
     } catch (error) {
@@ -152,8 +155,8 @@ export function AuthProvider({ children }: AuthProviderType) {
 
       await createUser(restuarantName, "restaurant", email);
 
-      setUser(result.user);
       setRole("restaurant");
+      setUser(result.user);
       setLoading(false);
     } catch (error) {
       console.error("Error in sign up: ", error);

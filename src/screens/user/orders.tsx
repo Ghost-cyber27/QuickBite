@@ -7,7 +7,7 @@ import {
   FlatList,
   Image,
 } from "react-native";
-import { CustomerOrder } from "../../types/types";
+import { Order } from "../../types/types";
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -18,7 +18,7 @@ import { getUserOrders } from "../../utils/functions";
 import { useAuth } from "../../service/AuthContext";
 
 export function Orders() {
-  const [orders, setOrders] = useState<CustomerOrder[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
   const { user } = useAuth();
 
   if (!user) return;
@@ -47,30 +47,34 @@ export function Orders() {
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.card}>
-            <Image style={styles.cardImg} source={{ uri: item.image }} />
-            <View>
-              <Text style={styles.cardTitle}>{item.name}</Text>
-              <Text style={styles.cardPrice}>₦{item.price}</Text>
-              <Text style={styles.cardText}>
-                Restaurant: {item.restuarantName}
-              </Text>
-              <Text style={styles.cardStat}>
-                Status:{" "}
-                <Text
-                  style={{
-                    fontStyle: "italic",
-                    color:
-                      item.status == "accepted"
-                        ? "green"
-                        : item.status == "cancelled"
-                          ? "red"
-                          : "yellow",
-                  }}
-                >
-                  {item.status}
-                </Text>
-              </Text>
-            </View>
+            {item.items.map((food) => (
+              <>
+                <Image style={styles.cardImg} source={{ uri: food.image }} />
+                <View>
+                  <Text style={styles.cardTitle}>{food.name}</Text>
+                  <Text style={styles.cardPrice}>₦{food.price}</Text>
+                  <Text style={styles.cardText}>
+                    Restaurant: {item.restaurantName}
+                  </Text>
+                  <Text style={styles.cardStat}>
+                    Status:{" "}
+                    <Text
+                      style={{
+                        fontStyle: "italic",
+                        color:
+                          item.status == "accepted"
+                            ? "green"
+                            : item.status == "cancelled"
+                              ? "red"
+                              : "yellow",
+                      }}
+                    >
+                      {item.status}
+                    </Text>
+                  </Text>
+                </View>
+              </>
+            ))}
           </View>
         )}
       />

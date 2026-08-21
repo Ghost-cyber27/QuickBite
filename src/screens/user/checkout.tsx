@@ -18,8 +18,8 @@ import { useCart } from "../../service/CartContext";
 import { Loading } from "../components/components";
 import { useNavigation } from "@react-navigation/native";
 import { usePaystack } from "react-native-paystack-webview";
-import { addRestaurantOrders, addUserOrders } from "../../utils/functions";
-import { CreateCustomerOrder, CreateOrder } from "../../types/types";
+import { addOrders } from "../../utils/functions";
+import { CreateOrder } from "../../types/types";
 
 export default function Checkout() {
   const [addr, setAddr] = useState(false);
@@ -32,23 +32,72 @@ export default function Checkout() {
   const navigation = useNavigation();
   const { popup } = usePaystack();
 
+  if (!user) return;
+
+  const detailsCard: CreateOrder = {
+    customer: {
+      address: location,
+      name: user?.displayName ?? "",
+    },
+    items: cart.map((item) => {
+      return {
+        menuItemId: item.id,
+        ...item,
+      };
+    }),
+    paymentMethod: "card",
+    restaurantId: cart[0].restaurantId,
+    restaurantName: cart[0].restaurantName,
+    status: "pending",
+    totalPrice: totalPrice,
+    userId: user.uid,
+  };
+
+  const detailsCash: CreateOrder = {
+    customer: {
+      address: location,
+      name: user?.displayName ?? "",
+    },
+    items: cart.map((item) => {
+      return {
+        menuItemId: item.id,
+        ...item,
+      };
+    }),
+    paymentMethod: "cash",
+    restaurantId: cart[0].restaurantId,
+    restaurantName: cart[0].restaurantName,
+    status: "pending",
+    totalPrice: totalPrice,
+    userId: user.uid,
+  };
+
   const payment = () => {
-    setLoading(true);
-    if (toggle) {
-      if (user?.email && user?.displayName) {
-        popup.checkout({
-          email: user?.email,
-          amount: totalPrice,
-          onSuccess: () => {},
-          onCancel: () => {
-            alert("Payment was cancelled...");
-          },
-        });
-        setLoading(false);
-      }
-    } else {
-      setLoading(false);
-    }
+    console.log("id: ", cart[0].restaurantId, "name: ", cart[0].restaurantName);
+    // setLoading(true);
+    // if (toggle) {
+    //   if (user?.email && user?.displayName) {
+    //     popup.checkout({
+    //       email: user?.email,
+    //       amount: totalPrice,
+    //       onSuccess: async () => {
+    //         const res = await addOrders(detailsCard);
+    //         if (res) {
+    //           console.log(res);
+    //           alert("Successfully placed an order...");
+    //         }
+    //       },
+    //       onCancel: () => {
+    //         alert("Payment was cancelled...");
+    //       },
+    //     });
+    //     setLoading(false);
+    //   }
+    // } else {
+    //   addOrders(detailsCash);
+    //   alert("Successfully placed an order...");
+    //   setLoading(false);
+    // }
   };
 
   const done = () => {
@@ -99,12 +148,12 @@ export default function Checkout() {
         </View>
         <View style={styles.footerView}>
           <Text style={styles.fText}>SubTotal:</Text>
-          <Text style={styles.fText}>{totalPrice}</Text>
+          <Text style={styles.fText}>₦{totalPrice}</Text>
         </View>
         <View></View>
         <View style={styles.footerView}>
           <Text style={styles.fText}>Total:</Text>
-          <Text style={styles.fText}>{totalPrice}</Text>
+          <Text style={styles.fText}>₦{totalPrice}</Text>
         </View>
       </View>
       <View style={styles.btnView}>

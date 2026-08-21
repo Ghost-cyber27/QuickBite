@@ -10,7 +10,13 @@ import {
 import { Carts, Menu } from "../types/types"; // update
 import { gettingCart } from "../utils/functions"; // update
 import { useAuth } from "./AuthContext"; // update
-import { setDoc, updateDoc, doc } from "firebase/firestore"; // update
+import {
+  setDoc,
+  updateDoc,
+  doc,
+  collection,
+  deleteDoc,
+} from "firebase/firestore"; // update
 import { db } from "./firebaseConfig"; // update
 
 interface CartType {
@@ -18,8 +24,8 @@ interface CartType {
   loading: boolean;
   addToCart: (menu: Menu) => void;
   totalPrice: number;
-  removeFromCart: () => void;
-  updateQuantity: () => void;
+  removeFromCart: (id: string) => void;
+  updateQuantity: (id: string, quantity: number) => void;
 }
 
 interface CartProviderType {
@@ -70,6 +76,7 @@ export function CartProvider({ children }: CartProviderType) {
       return;
     }
     console.log("Adding to cart:", menu);
+    console.log("cart id:", menu.restaurantId);
     console.log("User ID:", user.uid);
 
     try {
@@ -88,11 +95,18 @@ export function CartProvider({ children }: CartProviderType) {
         });
       } else {
         await setDoc(itemRef, {
-          ...menu,
+          id: menu.id,
+          name: menu.name,
+          price: menu.price,
+          description: menu.description,
+          image: menu.image,
+          restaurantId: menu.restaurantId,
+          restaurantName: menu.restaurantName,
           quantity: 1,
         });
       }
       alert("Successfully added to cart");
+      console.log("cart id:", cart[0].restaurantId);
     } catch (error) {
       console.error("Error adding to cart: ", error);
       alert("Item did not add in your cart");
@@ -100,9 +114,48 @@ export function CartProvider({ children }: CartProviderType) {
     }
   }; // update
 
-  const removeFromCart = async () => {};
+  const removeFromCart = async (id: string) => {
+    console.log("Deleting now...");
+    if (!user) {
+      return;
+    }
+    try {
+      if (user?.uid) {
+        const ref = doc(db, "users", user?.uid, "cart", id);
+        console.log(`Deleting ${id}...`);
 
-  const updateQuantity = async () => {};
+        await deleteDoc(ref);
+        alert("Cart Deleted");
+      }
+    } catch (error) {
+      console.error("Error deleting cart");
+    }
+  };
+
+  const updateQuantity = async (
+    id: string,
+    quantity: number,
+  ): Promise<void> => {
+    if (!user) {
+      return;
+    }
+
+    try {
+      const itemRef = doc(db, "users", user.uid, "cart", id);
+
+      if (quantity <= 0) {
+        await deleteDoc(itemRef);
+        return;
+      }
+
+      await updateDoc(itemRef, {
+        quantity,
+      });
+    } catch (error) {
+      console.error("Error updating cart quantity:", error);
+      throw error;
+    }
+  };
 
   return (
     <CartContext.Provider

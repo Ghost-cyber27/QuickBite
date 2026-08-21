@@ -59,6 +59,7 @@ export default function Home() {
                 image: item.image,
                 price: item.price,
                 restaurantName: item.restaurantName,
+                restaurantId: item.restaurantId,
               })
             }
           >
