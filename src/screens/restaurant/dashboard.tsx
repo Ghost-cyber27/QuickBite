@@ -19,6 +19,7 @@ import {
   shorten,
   getRestaurantOrders,
   updateRestaurantOrder,
+  updateUserOrder,
 } from "../../utils/functions";
 import { useAuth } from "../../service/AuthContext";
 import { useFocusEffect } from "@react-navigation/native";
@@ -32,176 +33,6 @@ export default function Dashboard() {
   if (!user) {
     return;
   }
-
-  const dummyOrders: Order[] = [
-    {
-      id: "order_001",
-      userId: "user_001",
-      restaurantId: "restaurant_001",
-      restaurantName: "The Place",
-
-      customer: {
-        name: "John Doe",
-        phone: "+2348012345678",
-        address: "12 Admiralty Way, Lekki, Lagos",
-      },
-
-      items: [
-        {
-          menuItemId: "menu_001",
-          name: "Chicken Burger",
-          price: 4500,
-          quantity: 2,
-          image: "https://example.com/chicken-burger.jpg",
-        },
-        {
-          menuItemId: "menu_002",
-          name: "French Fries",
-          price: 2000,
-          quantity: 1,
-          image: "https://example.com/french-fries.jpg",
-        },
-      ],
-
-      totalPrice: 11000,
-      paymentMethod: "Cash on Delivery",
-      status: "pending",
-      createdAt: new Date("2026-08-12T09:30:00"),
-    },
-
-    {
-      id: "order_002",
-      userId: "user_002",
-      restaurantId: "restaurant_001",
-      restaurantName: "The Place",
-
-      customer: {
-        name: "Sarah Johnson",
-        phone: "+2348098765432",
-        address: "25 Bourdillon Road, Ikoyi, Lagos",
-      },
-
-      items: [
-        {
-          menuItemId: "menu_003",
-          name: "Jollof Rice & Chicken",
-          price: 6500,
-          quantity: 1,
-          image: "https://example.com/jollof-rice.jpg",
-        },
-        {
-          menuItemId: "menu_004",
-          name: "Chapman",
-          price: 2500,
-          quantity: 2,
-          image: "https://example.com/chapman.jpg",
-        },
-      ],
-
-      totalPrice: 11500,
-      paymentMethod: "Card",
-      status: "accepted",
-      createdAt: new Date("2026-08-12T10:15:00"),
-    },
-
-    {
-      id: "order_003",
-      userId: "user_001",
-      restaurantId: "restaurant_002",
-      restaurantName: "Chicken Republic",
-
-      customer: {
-        name: "John Doe",
-        phone: "+2348012345678",
-        address: "12 Admiralty Way, Lekki, Lagos",
-      },
-
-      items: [
-        {
-          menuItemId: "menu_101",
-          name: "Quarter Chicken & Chips",
-          price: 5500,
-          quantity: 1,
-          image: "https://example.com/chicken-chips.jpg",
-        },
-        {
-          menuItemId: "menu_102",
-          name: "Soft Drink",
-          price: 1000,
-          quantity: 2,
-          image: "https://example.com/soft-drink.jpg",
-        },
-      ],
-
-      totalPrice: 7500,
-      paymentMethod: "Card",
-      status: "accepted",
-      createdAt: new Date("2026-08-10T14:20:00"),
-    },
-
-    {
-      id: "order_004",
-      userId: "user_003",
-      restaurantId: "restaurant_003",
-      restaurantName: "KFC",
-
-      customer: {
-        name: "Michael Brown",
-        phone: "+2348123456789",
-        address: "8 Allen Avenue, Ikeja, Lagos",
-      },
-
-      items: [
-        {
-          menuItemId: "menu_201",
-          name: "Zinger Burger",
-          price: 6000,
-          quantity: 1,
-          image: "https://example.com/zinger-burger.jpg",
-        },
-        {
-          menuItemId: "menu_202",
-          name: "Chicken Wings",
-          price: 4500,
-          quantity: 1,
-          image: "https://example.com/chicken-wings.jpg",
-        },
-      ],
-
-      totalPrice: 10500,
-      paymentMethod: "Cash on Delivery",
-      status: "accepted",
-      createdAt: new Date("2026-08-12T10:40:00"),
-    },
-
-    {
-      id: "order_005",
-      userId: "user_004",
-      restaurantId: "restaurant_001",
-      restaurantName: "The Place",
-
-      customer: {
-        name: "David Williams",
-        phone: "+2348034567890",
-        address: "14 Gbagada Expressway, Lagos",
-      },
-
-      items: [
-        {
-          menuItemId: "menu_005",
-          name: "Beef Shawarma",
-          price: 4000,
-          quantity: 2,
-          image: "https://example.com/shawarma.jpg",
-        },
-      ],
-
-      totalPrice: 8000,
-      paymentMethod: "Transfer",
-      status: "cancelled",
-      createdAt: new Date("2026-08-12T10:05:00"),
-    },
-  ];
 
   const toggleCard = (id: string) => {
     setExpand((prev) => (prev === id ? "" : id));
@@ -234,7 +65,7 @@ export default function Dashboard() {
   return (
     <SafeAreaView style={styles.container}>
       <FlatList
-        data={dummyOrders}
+        data={orders}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => {
           const isExpand = expand === item.id;
@@ -244,7 +75,6 @@ export default function Dashboard() {
                 <Ionicons name="person-circle" size={55} />
                 <View style={styles.orderView}>
                   <Text style={styles.orderText}>{item.customer.name}</Text>
-                  <Text style={styles.orderText}>{item.customer.phone}</Text>
                   <Text style={styles.orderText}>{item.customer.address}</Text>
                   <Text style={[styles.orderText, { color: "green" }]}>
                     Total: ₦{item.totalPrice}
@@ -304,17 +134,19 @@ export default function Dashboard() {
                       <View style={{ flexDirection: "row", gap: wp("2%") }}>
                         <TouchableOpacity
                           style={styles.statusBtn1}
-                          onPress={() =>
-                            updateRestaurantOrder(item.id, "accepted")
-                          }
+                          onPress={() => {
+                            updateRestaurantOrder(item.id, "accepted");
+                            updateUserOrder(item.userId, "accepted");
+                          }}
                         >
                           <Text style={styles.statusBtnText}>Accept</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={styles.statusBtn2}
-                          onPress={() =>
-                            updateRestaurantOrder(item.id, "cancelled")
-                          }
+                          onPress={() => {
+                            updateRestaurantOrder(item.id, "cancelled");
+                            updateUserOrder(item.userId, "cancelled");
+                          }}
                         >
                           <Text style={styles.statusBtnText}>Cancel</Text>
                         </TouchableOpacity>

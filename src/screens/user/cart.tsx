@@ -217,3 +217,5 @@ const styles = StyleSheet.create({
     color: "white",
   },
 });
+
+// i clone a project from github and the owner recently updated it, how do i fetch it and merge it with what i have without any issues

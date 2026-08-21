@@ -108,7 +108,6 @@ export type Order = {
 
   customer: {
     name: string;
-    phone: string;
     address: string;
   };
 
@@ -119,8 +118,10 @@ export type Order = {
 
   status: "pending" | "accepted" | "cancelled";
 
-  createdAt: Date;
+  createdAt?: Date;
 };
+
+export type CreateOrder = Omit<Order, "id">;
 
 export type CustomerOrder = {
   id: string;
@@ -131,5 +132,7 @@ export type CustomerOrder = {
   restuarantName: string;
   image: string;
   status: "pending" | "accepted" | "cancelled";
-  createdAt: Date;
+  createdAt?: Date;
 };
+
+export type CreateCustomerOrder = Omit<CustomerOrder, "id">;

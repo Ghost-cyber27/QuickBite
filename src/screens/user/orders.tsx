@@ -1,3 +1,4 @@
+import { useState, useEffect } from "react";
 import {
   View,
   Text,
@@ -13,45 +14,36 @@ import {
 } from "react-native-responsive-screen";
 import { COLORS } from "../../utils/color";
 import { Ionicons } from "@expo/vector-icons";
+import { getUserOrders } from "../../utils/functions";
+import { useAuth } from "../../service/AuthContext";
 
 export function Orders() {
-  const data: CustomerOrder[] = [
-    {
-      id: "1",
-      description: "kdklksdv",
-      image:
-        "https://img.magnific.com/free-photo/pasta-spaghetti-with-shrimps-tomato-sauce-served-plate-dark-surface-closeup_1220-5409.jpg",
-      name: "rice",
-      price: 2546,
-      restuarantName: "the place",
-      status: "accepted",
-    },
-    {
-      id: "2",
-      description: "",
-      image:
-        "https://img.magnific.com/free-photo/pasta-spaghetti-with-shrimps-tomato-sauce-served-plate-dark-surface-closeup_1220-5409.jpg",
-      name: "beans",
-      price: 2546,
-      restuarantName: "whinnys",
-      status: "accepted",
-    },
-    {
-      id: "3",
-      description: "",
-      image:
-        "https://img.magnific.com/free-photo/pasta-spaghetti-with-shrimps-tomato-sauce-served-plate-dark-surface-closeup_1220-5409.jpg",
-      name: "yam",
-      price: 2546,
-      restuarantName: "biggs",
-      status: "accepted",
-    },
-  ];
+  const [orders, setOrders] = useState<CustomerOrder[]>([]);
+  const { user } = useAuth();
+
+  if (!user) return;
+
+  useEffect(() => {
+    const settingOrders = async () => {
+      const res = await getUserOrders(user.uid);
+      setOrders(res);
+    };
+
+    settingOrders();
+  }, [user]);
+
+  if (orders.length == 0) {
+    return (
+      <View style={[styles.container, { justifyContent: "center" }]}>
+        <Text style={styles.cardTitle}>No Orders Yet...</Text>
+      </View>
+    );
+  }
 
   return (
     <View style={styles.container}>
       <FlatList
-        data={data}
+        data={orders}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
           <View style={styles.card}>

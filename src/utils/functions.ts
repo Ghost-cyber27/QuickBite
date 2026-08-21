@@ -21,6 +21,7 @@ import {
   CreateMenu,
   Carts,
   CustomerOrder,
+  CreateCustomerOrder,
   Order,
 } from "../types/types";
 
@@ -222,11 +223,7 @@ export const getUserOrders = async (uid: string): Promise<CustomerOrder[]> => {
 
 export const getRestaurantOrders = async (uid: string): Promise<Order[]> => {
   try {
-    const ref = query(
-      collection(db, "orders"),
-      where("restaurantId", "==", uid),
-      orderBy("createdAt", "asc"),
-    );
+    const ref = collection(db, "users", uid, "orders");
 
     const result = await getDocs(ref);
 
@@ -244,13 +241,13 @@ export const getRestaurantOrders = async (uid: string): Promise<Order[]> => {
   }
 };
 
-export const addUserOrders = async (data: CustomerOrder) => {};
+export const addUserOrders = async (data: CreateCustomerOrder) => {};
 
 export const addRestaurantOrders = async (data: Order) => {};
 
 export const updateRestaurantOrder = async (id: string, status: string) => {
   try {
-    const ref = doc(collection(db, "orders", id));
+    const ref = doc(collection(db, "users", id, "orders"));
 
     await updateDoc(ref, {
       status: status,
@@ -259,6 +256,30 @@ export const updateRestaurantOrder = async (id: string, status: string) => {
     alert("Successfully updated order");
   } catch (error) {
     console.error("Error updating restaurant order: ", error);
+    throw error;
+  }
+};
+
+export const updateUserOrder = async (id: string, status: string) => {
+  try {
+    const q = query(collection(db, "orders"), where("userId", "==", id));
+
+    const snapshot = await getDocs(q);
+
+    if (snapshot.empty) {
+      throw new Error("No order found for this user");
+    }
+
+    // Update the first matching order
+    const orderDoc = snapshot.docs[0];
+
+    await updateDoc(orderDoc.ref, {
+      status,
+    });
+
+    alert("Successfully updated order");
+  } catch (error) {
+    console.error("Error updating restaurant order:", error);
     throw error;
   }
 };

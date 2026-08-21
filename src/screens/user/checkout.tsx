@@ -18,6 +18,8 @@ import { useCart } from "../../service/CartContext";
 import { Loading } from "../components/components";
 import { useNavigation } from "@react-navigation/native";
 import { usePaystack } from "react-native-paystack-webview";
+import { addRestaurantOrders, addUserOrders } from "../../utils/functions";
+import { CreateCustomerOrder, CreateOrder } from "../../types/types";
 
 export default function Checkout() {
   const [addr, setAddr] = useState(false);
@@ -33,12 +35,14 @@ export default function Checkout() {
   const payment = () => {
     setLoading(true);
     if (toggle) {
-      if (user?.email) {
+      if (user?.email && user?.displayName) {
         popup.checkout({
           email: user?.email,
           amount: totalPrice,
           onSuccess: () => {},
-          onCancel: () => {},
+          onCancel: () => {
+            alert("Payment was cancelled...");
+          },
         });
         setLoading(false);
       }
