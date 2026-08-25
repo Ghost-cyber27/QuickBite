@@ -21,48 +21,100 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import { Loading } from "../components/components";
-import { uploadImg, pickImage } from "../../utils/functions";
+import { uploadImg, pickImage, addMenu } from "../../utils/functions";
+import { CreateMenu } from "../../types/types";
+import { useAuth } from "../../service/AuthContext"; //
 
 export default function PostMenu() {
-  const [img, setImg] = useState();
+  const [img, setImg] = useState<string | null>(null);
   const [pressed, setPressed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [imgUri, setImgUri] = useState("");
+  const [name, setName] = useState("");
+  const [price, setPrice] = useState("");
+  const [des, setDes] = useState("");
+  const { user } = useAuth();
 
-  const uploadingImage = () => {};
+  if (!user) {
+    return;
+  }
+
+  const uploadingImage = async () => {
+    const result = await pickImage();
+    setImg(result);
+  };
+
+  const uploadingMenu = async () => {
+    // upload image to cloudinary and set the url
+    setLoading(true);
+    if (!img) return;
+    const result = await uploadImg(img);
+    if (result) {
+      setImgUri(result);
+      console.log(result);
+      console.log("secure url: ", imgUri);
+      const data: CreateMenu = {
+        image: result,
+        restaurantName: user.displayName ?? "",
+        restaurantId: user.uid,
+        description: des,
+        name: name,
+        price: Number(price),
+      };
+      await addMenu(data); //
+      setName("");
+      setPrice("");
+      setDes("");
+      setImg(null);
+      setLoading(false);
+    }
+    // upload to the DB
+  };
 
   if (loading) {
     return <Loading />;
   }
 
   return (
+    //
     <KeyboardAvoidingView
       style={{ flex: 1 }}
       behavior={Platform.OS == "ios" ? "padding" : "height"}
     >
       <SafeAreaView style={{ flex: 1, backgroundColor: "white" }}>
         <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-          <ScrollView contentContainerStyle={styles.container}>
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={styles.container}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
             <Text style={styles.title}>Post Your Menu</Text>
-            <TouchableOpacity style={styles.imgView}>
+            <TouchableOpacity style={styles.imgView} onPress={uploadingImage}>
               {img ? (
-                <Image style={styles.img} />
+                <Image style={styles.img} source={{ uri: img }} />
               ) : (
                 <Ionicons name="image-sharp" size={100} />
               )}
             </TouchableOpacity>
             <View style={styles.content}>
-              <TextInput style={styles.textInput} placeholder="Menu Name..." />
+              <TextInput
+                style={styles.textInput}
+                placeholder="Menu Name..."
+                onChangeText={(text) => setName(text)}
+              />
               <TextInput
                 style={styles.textInput}
                 placeholder="Price..."
                 keyboardType="decimal-pad"
+                onChangeText={(text) => setPrice(text)}
               />
               <TextInput
                 style={styles.textInput}
                 placeholder="Description..."
+                onChangeText={(text) => setDes(text)}
               />
-              <TouchableOpacity style={styles.btn} onPress={uploadingImage}>
+              <TouchableOpacity style={styles.btn} onPress={uploadingMenu}>
                 <Text style={styles.btnText}>Post Menu</Text>
               </TouchableOpacity>
             </View>
@@ -75,7 +127,7 @@ export default function PostMenu() {
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    //flex: 1,
     backgroundColor: "white",
     alignItems: "center",
   },

@@ -25,6 +25,9 @@ import {
   CreateOrder,
   Order,
 } from "../types/types";
+import * as ImagePicker from "expo-image-picker";
+// install npx expo install expo-file-system
+import { File } from "expo-file-system";
 
 export function shorten(text: string) {
   return text.length > 20 ? text.slice(0, 25) + "..." : text;
@@ -57,12 +60,13 @@ export const getUser = async (email: string): Promise<User | null> => {
 };
 
 export const createUser = async (
+  id: string,
   name: string,
   role: User["role"],
   email: string,
 ): Promise<User> => {
   try {
-    const docRef = doc(collection(db, "users"));
+    const docRef = doc(db, "users", id);
 
     const user: User = {
       id: docRef.id,
@@ -85,6 +89,7 @@ export const addMenu = async (data: CreateMenu) => {
     const ref = collection(db, "menu");
 
     await addDoc(ref, data);
+    alert("Successfully added menu");
   } catch (error) {
     console.error("Error adding menu: ", error);
     throw error;
@@ -116,13 +121,10 @@ export const getMenu = (
   }
 };
 
-export const getSpecificMenu = async (name: string): Promise<Menu[]> => {
+export const getSpecificMenu = async (id: string): Promise<Menu[]> => {
   console.log("getting specific menu...");
   try {
-    const q = query(
-      collection(db, "menu"),
-      where("restaurantName", "==", name),
-    );
+    const q = query(collection(db, "menu"), where("restaurantId", "==", id));
 
     const result = await getDocs(q);
 
@@ -143,7 +145,7 @@ export const getSpecificMenu = async (name: string): Promise<Menu[]> => {
 
 export const deleteMenu = async (id: string) => {
   try {
-    const ref = doc(collection(db, "menu", id));
+    const ref = doc(db, "menu", id); //
 
     await deleteDoc(ref);
 
@@ -152,7 +154,7 @@ export const deleteMenu = async (id: string) => {
     console.error("Error deleting menu: ", error);
     throw error;
   }
-};
+}; //
 
 export const gettingCart = (
   uid: string,
@@ -177,29 +179,29 @@ export const gettingCart = (
   }
 };
 
-export const updateQuantity = async (
-  uid: string,
-  id: string,
-  quantity: number,
-) => {
-  try {
-    const ref = doc(collection(db, "users", uid, "cart", id));
+// export const updateQuantity = async (
+//   uid: string,
+//   id: string,
+//   quantity: number,
+// ) => {
+//   try {
+//     const ref = doc(collection(db, "users", uid, "cart", id));
 
-    if (quantity <= 0) {
-      // delete doc
-      await deleteDoc(ref);
-      return;
-    }
+//     if (quantity <= 0) {
+//       // delete doc
+//       await deleteDoc(ref);
+//       return;
+//     }
 
-    // update doc
-    await updateDoc(ref, {
-      quantity,
-    });
-  } catch (error) {
-    console.error("Error updating cart quantity: ", error);
-    throw error;
-  }
-};
+//     // update doc
+//     await updateDoc(ref, {
+//       quantity,
+//     });
+//   } catch (error) {
+//     console.error("Error updating cart quantity: ", error);
+//     throw error;
+//   }
+// };
 
 export const removeCart = async (uid: string) => {
   try {
@@ -215,11 +217,7 @@ export const removeCart = async (uid: string) => {
 
 export const getUserOrders = async (uid: string): Promise<Order[]> => {
   try {
-    const ref = query(
-      collection(db, "orders"),
-      where("userId", "==", uid),
-      orderBy("createdAt", "asc"),
-    );
+    const ref = query(collection(db, "orders"), where("userId", "==", uid)); //
 
     const result = await getDocs(ref);
 
@@ -235,9 +233,10 @@ export const getUserOrders = async (uid: string): Promise<Order[]> => {
     console.error("Error getting orders: ", error);
     throw error;
   }
-};
+}; //
 
 export const getRestaurantOrders = async (uid: string): Promise<Order[]> => {
+  console.log("loading");
   try {
     const ref = query(
       collection(db, "orders"),
@@ -247,8 +246,10 @@ export const getRestaurantOrders = async (uid: string): Promise<Order[]> => {
     const result = await getDocs(ref);
 
     if (!result) {
+      console.log("no orders");
       return [];
     }
+    console.log("order uploading...");
 
     return result.docs.map((item) => ({
       id: item.id,
@@ -281,7 +282,7 @@ export const addOrders = async (data: CreateOrder) => {
 
 export const updateRestaurantOrder = async (id: string, status: string) => {
   try {
-    const ref = doc(collection(db, "users", id, "orders"));
+    const ref = doc(collection(db, "orders"));
 
     await updateDoc(ref, {
       status: status,
@@ -290,6 +291,21 @@ export const updateRestaurantOrder = async (id: string, status: string) => {
     alert("Successfully updated order");
   } catch (error) {
     console.error("Error updating restaurant order: ", error);
+    throw error;
+  }
+};
+
+export const updateOrders = async (id: string, status: string) => {
+  try {
+    const q = doc(db, "orders", id);
+
+    await updateDoc(q, {
+      status,
+    });
+
+    alert("Successfully updated order");
+  } catch (error) {
+    console.error("Error updating restaurant order:", error);
     throw error;
   }
 };
@@ -319,43 +335,70 @@ export const updateUserOrder = async (id: string, status: string) => {
 };
 
 export const uploadImg = async (uri: string): Promise<string | undefined> => {
-  const data = new FormData();
-
-  const randomStr = Math.random().toString(36).substring(2, 10);
-
-  data.append("file", {
-    uri,
-    type: "image/jpeg",
-    name: `${randomStr}.jpg`,
-  } as any);
-
-  data.append("upload_preset", "eswap_present");
-  data.append("cloud_name", "duf7jmw1m");
-
   try {
-    const res = await fetch(
+    console.log("current uri: ", uri);
+    const file1 = new File(uri); //
+
+    console.log("file:", file1);
+    console.log("file exists:", file1.exists);
+    console.log("file type:", file1.type);
+    console.log("file size:", file1.size);
+
+    const formData = new FormData();
+
+    formData.append("file", file1); //
+    formData.append("upload_preset", "quickbite_preset");
+
+    const response = await fetch(
       "https://api.cloudinary.com/v1_1/duf7jmw1m/image/upload",
       {
         method: "POST",
-        body: data,
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
+        body: formData,
       },
     );
 
-    const file = await res.json();
+    const result = await response.json();
 
-    console.log(file);
+    console.log("Cloudinary response:", result);
 
-    return file.secure_url;
+    if (!response.ok) {
+      console.log("Cloudinary upload failed:", result);
+      return undefined;
+    }
+
+    return result.secure_url;
   } catch (error) {
-    console.log(error);
+    console.log("Upload error:", error);
     return undefined;
   }
-};
+}; //
 
-export const pickImage = async () => {};
+export const pickImage = async (): Promise<string | null> => {
+  try {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!permission.granted) {
+      return null;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      quality: 1,
+      allowsEditing: true,
+      aspect: [4, 3],
+    });
+
+    if (!result.canceled) {
+      console.log(result.assets[0].uri);
+      return result.assets[0].uri;
+    }
+
+    return null;
+  } catch (error) {
+    console.error("Error picking Image: ", error);
+    throw error;
+  }
+};
 
 //--------------- For you students----------------------
 const addingUser = async (name: string, role: string, email: string) => {
@@ -410,6 +453,33 @@ const deleteUser = async (id: string) => {
     console.log("User deleted...");
   } catch (error) {
     console.error("Error deleting user", error);
+    throw error;
+  }
+};
+
+const cameraLauncher = async (): Promise<string | null> => {
+  try {
+    // get permission
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+
+    if (!permission.granted) {
+      return null;
+    }
+
+    const result = await ImagePicker.launchCameraAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      quality: 1,
+      aspect: [4, 3],
+    });
+
+    if (!result.canceled) {
+      return result.assets[0].uri;
+    }
+
+    return null;
+  } catch (error) {
+    console.error("Error taking a picture: ", error);
     throw error;
   }
 };

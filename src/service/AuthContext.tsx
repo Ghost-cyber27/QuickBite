@@ -119,7 +119,7 @@ export function AuthProvider({ children }: AuthProviderType) {
         displayName: fullname,
       });
 
-      await createUser(fullname, "user", email);
+      await createUser(result.user.uid, fullname, "user", email);
 
       setRole("user");
       setUser(result.user);
@@ -153,7 +153,7 @@ export function AuthProvider({ children }: AuthProviderType) {
         displayName: restuarantName,
       });
 
-      await createUser(restuarantName, "restaurant", email);
+      await createUser(result.user.uid, restuarantName, "restaurant", email);
 
       setRole("restaurant");
       setUser(result.user);

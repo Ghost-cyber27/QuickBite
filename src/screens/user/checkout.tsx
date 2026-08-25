@@ -18,7 +18,7 @@ import { useCart } from "../../service/CartContext";
 import { Loading } from "../components/components";
 import { useNavigation } from "@react-navigation/native";
 import { usePaystack } from "react-native-paystack-webview";
-import { addOrders } from "../../utils/functions";
+import { addOrders, removeCart } from "../../utils/functions";
 import { CreateOrder } from "../../types/types";
 
 export default function Checkout() {
@@ -74,30 +74,34 @@ export default function Checkout() {
 
   const payment = () => {
     console.log("id: ", cart[0].restaurantId, "name: ", cart[0].restaurantName);
-    // setLoading(true);
-    // if (toggle) {
-    //   if (user?.email && user?.displayName) {
-    //     popup.checkout({
-    //       email: user?.email,
-    //       amount: totalPrice,
-    //       onSuccess: async () => {
-    //         const res = await addOrders(detailsCard);
-    //         if (res) {
-    //           console.log(res);
-    //           alert("Successfully placed an order...");
-    //         }
-    //       },
-    //       onCancel: () => {
-    //         alert("Payment was cancelled...");
-    //       },
-    //     });
-    //     setLoading(false);
-    //   }
-    // } else {
-    //   addOrders(detailsCash);
-    //   alert("Successfully placed an order...");
-    //   setLoading(false);
-    // }
+    setLoading(true);
+    if (toggle) {
+      if (user?.email && user?.displayName) {
+        popup.checkout({
+          email: user?.email,
+          amount: totalPrice,
+          onSuccess: async () => {
+            const res = await addOrders(detailsCard);
+            if (res) {
+              console.log(res);
+              alert("Successfully placed an order...");
+              removeCart(user.uid);
+              navigation.goBack();
+            }
+          },
+          onCancel: () => {
+            alert("Payment was cancelled...");
+          },
+        });
+        setLoading(false);
+      }
+    } else {
+      addOrders(detailsCash);
+      alert("Successfully placed an order...");
+      removeCart(user.uid);
+      navigation.goBack();
+      setLoading(false);
+    }
   };
 
   const done = () => {

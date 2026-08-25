@@ -50,7 +50,8 @@ export function Orders() {
             {item.items.map((food) => (
               <>
                 <Image style={styles.cardImg} source={{ uri: food.image }} />
-                <View>
+                <View key={food.menuItemId}>
+                  {/* */}
                   <Text style={styles.cardTitle}>{food.name}</Text>
                   <Text style={styles.cardPrice}>₦{food.price}</Text>
                   <Text style={styles.cardText}>

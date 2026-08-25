@@ -26,6 +26,7 @@ export default function Home() {
   const navigation = useNavigation<HomeType>();
   const [loading, setLoading] = useState(false);
   const [menuData, setMenuData] = useState<Menu[]>([]);
+  const [searchInput, setSearchInput] = useState("");
 
   useEffect(() => {
     setLoading(true);
@@ -37,11 +38,17 @@ export default function Home() {
     return unsubscribe;
   }, []);
 
-  // if (loading) {
-  //   return <Loading />;
-  // }
+  const searchMenu = () => {
+    const data: Menu[] = menuData.filter((item) => {
+      item.name == searchInput;
+    });
 
-  // git clone https://github.com/Ghost-cyber27/QuickBite
+    setMenuData(data);
+  };
+
+  if (loading) {
+    return <Loading />;
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -91,8 +98,9 @@ export default function Home() {
                 <TextInput
                   style={styles.headerInput}
                   placeholder="Search Menu..."
+                  onChangeText={(text) => setSearchInput(text)}
                 />
-                <TouchableOpacity style={styles.headerBtn}>
+                <TouchableOpacity style={styles.headerBtn} onPress={searchMenu}>
                   <Ionicons name="search-outline" size={24} color={"white"} />
                 </TouchableOpacity>
               </View>

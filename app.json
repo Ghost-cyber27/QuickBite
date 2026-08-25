@@ -4,8 +4,13 @@
     "slug": "QuickBite",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/quickbite_icon.png",
     "userInterfaceStyle": "light",
+    "splash": {
+      "image": "./assets/quickbite_icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
     "ios": {
       "supportsTablet": true
     },
@@ -21,10 +26,6 @@
     "web": {
       "favicon": "./assets/favicon.png"
     },
-    "plugins": [
-      "expo-splash-screen",
-      "expo-font",
-      "expo-image"
-    ]
+    "plugins": ["expo-splash-screen", "expo-font", "expo-image"]
   }
 }

@@ -20,10 +20,10 @@ import {
   getRestaurantOrders,
   updateRestaurantOrder,
   updateUserOrder,
+  updateOrders,
 } from "../../utils/functions";
 import { useAuth } from "../../service/AuthContext";
 import { useFocusEffect } from "@react-navigation/native";
-// how do i add a collasaple card
 
 export default function Dashboard() {
   const [expand, setExpand] = useState<string>("");
@@ -38,6 +38,25 @@ export default function Dashboard() {
     setExpand((prev) => (prev === id ? "" : id));
   };
 
+  // const updateOrder = async (id: string, status: string) => {
+  //   await Promise.all([
+  //     updateRestaurantOrder(id, status),
+  //     updateUserOrder(id, status),
+  //   ]);
+  // };
+
+  useFocusEffect(
+    useCallback(() => {
+      const getOrders = async () => {
+        const result = await getRestaurantOrders(user?.uid);
+        console.log("orders: ", result);
+        setOrders(result);
+      };
+
+      getOrders();
+    }, [orders]),
+  ); //
+
   if (orders.length == 0) {
     return (
       <View
@@ -50,17 +69,6 @@ export default function Dashboard() {
       </View>
     );
   }
-
-  useFocusEffect(
-    useCallback(() => {
-      const getOrders = async () => {
-        const result = await getRestaurantOrders(user?.uid);
-        setOrders(result);
-      };
-
-      getOrders();
-    }, [orders]),
-  );
 
   return (
     <SafeAreaView style={styles.container}>
@@ -134,19 +142,13 @@ export default function Dashboard() {
                       <View style={{ flexDirection: "row", gap: wp("2%") }}>
                         <TouchableOpacity
                           style={styles.statusBtn1}
-                          onPress={() => {
-                            updateRestaurantOrder(item.id, "accepted");
-                            updateUserOrder(item.userId, "accepted");
-                          }}
+                          onPress={() => updateOrders(item.id, "accepted")} //
                         >
                           <Text style={styles.statusBtnText}>Accept</Text>
                         </TouchableOpacity>
                         <TouchableOpacity
                           style={styles.statusBtn2}
-                          onPress={() => {
-                            updateRestaurantOrder(item.id, "cancelled");
-                            updateUserOrder(item.userId, "cancelled");
-                          }}
+                          onPress={() => updateOrders(item.id, "cancelled")} //
                         >
                           <Text style={styles.statusBtnText}>Cancel</Text>
                         </TouchableOpacity>
@@ -228,7 +230,6 @@ const styles = StyleSheet.create({
     width: wp("52%"),
   },
   menuView: {
-    height: hp("12%"),
     justifyContent: "space-between",
   },
   menuBtn: {

@@ -7,7 +7,7 @@ import {
   heightPercentageToDP as hp,
 } from "react-native-responsive-screen";
 import { COLORS } from "../../utils/color";
-import { getSpecificMenu, deleteMenu } from "../../utils/functions";
+import { getSpecificMenu, deleteMenu, shorten } from "../../utils/functions";
 import { useAuth } from "../../service/AuthContext";
 
 export function MenuList() {
@@ -33,13 +33,14 @@ export function MenuList() {
   useEffect(() => {
     const settingMenu = async () => {
       if (user && user.displayName) {
-        const result = await getSpecificMenu(user.displayName);
+        const result = await getSpecificMenu(user.uid);
+        console.log(result);
         setMyMenu(result);
       }
     };
 
     settingMenu();
-  }, [user]);
+  }, [user]); //
 
   return (
     <View style={styles.container}>
@@ -52,7 +53,7 @@ export function MenuList() {
             <View style={{ width: wp("53%") }}>
               <Text style={styles.cardTitle}>{item.name}</Text>
               <Text style={styles.cardPrice}>₦{item.price}</Text>
-              <Text style={styles.cardText}>{item.description}</Text>
+              <Text style={styles.cardText}>{shorten(item.description)}</Text>
             </View>
             <View style={styles.bin}>
               <Ionicons

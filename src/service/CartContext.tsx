@@ -76,11 +76,10 @@ export function CartProvider({ children }: CartProviderType) {
       return;
     }
     console.log("Adding to cart:", menu);
-    console.log("cart id:", menu.restaurantId);
     console.log("User ID:", user.uid);
 
     try {
-      if (!user.uid || !menu.id) {
+      if (!user.uid || !menu?.id) {
         console.error("Missing User UID or Product ID");
         return;
       }
@@ -106,7 +105,6 @@ export function CartProvider({ children }: CartProviderType) {
         });
       }
       alert("Successfully added to cart");
-      console.log("cart id:", cart[0].restaurantId);
     } catch (error) {
       console.error("Error adding to cart: ", error);
       alert("Item did not add in your cart");
